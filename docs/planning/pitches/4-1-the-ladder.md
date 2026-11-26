@@ -1,9 +1,10 @@
 ---
 project: merel
 type: pitch
-status: ready
+status: in-cycle
 block: 4-the-ladder
 created: 2026-11-26
+started: 2026-11-26
 ---
 # 4.1 The ladder
 

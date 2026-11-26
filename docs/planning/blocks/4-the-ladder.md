@@ -1,7 +1,7 @@
 ---
 project: merel
 type: block
-status: ready
+status: in-cycle
 updated: 2026-11-26
 ---
 # Block 4: The ladder
@@ -18,7 +18,7 @@ Read first: [[019-the-ladder]], [[design/ladder/_about|the ladder: design source
 
 | # | Pitch | Status | What Luk can try at the end |
 |---|---|---|---|
-| 4.1 | [[4-1-the-ladder\|The ladder]] | ready | The new Merel on a phone and a laptop: five sing exercises, the stage that turns blue and red, the piano, in three languages |
+| 4.1 | [[4-1-the-ladder\|The ladder]] | in-cycle | The new Merel on a phone and a laptop: five sing exercises, the stage that turns blue and red, the piano, in three languages |
 | 4.2 | [[4-2-by-ear-and-a-clean-house\|By ear, and a clean house]] | ready | Find a note by ear with only "higher" or "lower"; and nothing of the old Merel left in the app, the repository or the docs |
 
 ## Definition of done
