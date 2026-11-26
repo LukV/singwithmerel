@@ -6,13 +6,13 @@ import { canListen } from '../listen/mic';
 import { micChoice } from '../listen/listening';
 import { answer, answerAsk, askAgain, asking, bowing, hear, isSinging, listenNote, nodding, round, singing, skip, toggleSing } from '../round/controller';
 import { goesUp, isRecognition, type Round } from '../round/round';
-import { cards, progress, t } from '../state';
+import { cards, progress, t } from '../legacy-state';
 import { HandRule } from './HandRule';
 import { Merel, type Pose } from './merel/Merel';
 import { InstallInvite } from './InstallInvite';
 import { ProgressPanel } from './ProgressPanel';
 import { pathFor } from '../i18n/langs';
-import { lang } from '../state';
+import { lang } from '../legacy-state';
 
 const CARD_VIEWBOX = '20 -40 280 378';
 /** After this many wrong notes or misses, Merel offers Hear it. */

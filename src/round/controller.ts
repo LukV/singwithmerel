@@ -5,7 +5,7 @@ import { askMic, listen, micChoice, muteKey, setMicChoice, stopListening } from 
 import { canListen } from '../listen/mic';
 import type { Melody } from '../melody/melody';
 import { activeLevel, completeRound, skipLevel } from '../progress/levels';
-import { dockOpen, lang, progress, setProgress, started } from '../state';
+import { dockOpen, lang, progress, setProgress, started } from '../legacy-state';
 import { advance, isRecognition, melodyFor, newRound, type Round, type RoundEvent } from './round';
 
 /**

@@ -1,9 +1,10 @@
 import { playbackSession } from './session';
 
 /**
- * One AudioContext for the whole app, and a plain tone for the instrument and as Merel's
- * stand-in when a clip is missing. Browsers, iOS Safari first, only allow sound after a tap:
- * `unlock()` is called from Start and from every key press, inside a user gesture.
+ * One AudioContext for the whole app, and a plain tone that stands in for a piano note that has
+ * not loaded. Browsers, iOS Safari first, only allow sound after a tap: `unlock()` is called from
+ * every press of play and every rung, inside a user gesture. The context's first use also sets the
+ * page's audio session to playback, so an iPhone in silent mode still sounds (./session.ts).
  */
 
 let context: AudioContext | null = null;
@@ -23,21 +24,31 @@ export function unlock(): void {
   if (ac && ac.state !== 'running') void ac.resume().catch(() => undefined);
 }
 
-/** A soft triangle tone from `start` (audio clock) for `seconds`; returns the source to stop it. */
-export function scheduleTone(freq: number, start: number, seconds: number): AudioScheduledSourceNode | null {
+/**
+ * A soft triangle tone from `start` (audio clock) for `seconds`, at `volume` (1 is the usual
+ * level), into `out` or the speakers; returns the source to stop it.
+ */
+export function scheduleTone(
+  freq: number,
+  start: number,
+  seconds: number,
+  volume = 1,
+  out?: AudioNode,
+): AudioScheduledSourceNode | null {
   const ac = audioContext();
-  if (!ac) return null;
+  if (!ac || volume <= 0) return null;
+  const level = 0.25 * volume;
   const t = Math.max(start, ac.currentTime);
   const osc = ac.createOscillator();
   const gain = ac.createGain();
   osc.type = 'triangle';
   osc.frequency.value = freq;
   gain.gain.setValueAtTime(0.0001, t);
-  gain.gain.exponentialRampToValueAtTime(0.25, t + 0.03);
-  gain.gain.setValueAtTime(0.25, t + Math.max(0.05, seconds - 0.12));
+  gain.gain.exponentialRampToValueAtTime(level, t + 0.03);
+  gain.gain.setValueAtTime(level, t + Math.max(0.05, seconds - 0.12));
   gain.gain.exponentialRampToValueAtTime(0.0001, t + seconds + 0.15);
   osc.connect(gain);
-  gain.connect(ac.destination);
+  gain.connect(out ?? ac.destination);
   osc.start(t);
   osc.stop(t + seconds + 0.2);
   return osc;

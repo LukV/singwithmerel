@@ -1,7 +1,7 @@
 import { useRef } from 'preact/hooks';
 import { SCALE, noteColour } from '../melody/scale';
 import { round } from '../round/controller';
-import { dockOpen, lit, started, t } from '../state';
+import { dockOpen, lit, started, t } from '../legacy-state';
 import { Keys } from './Keys';
 import { Staff } from './Staff';
 

@@ -1,8 +1,8 @@
 import { SCALE } from '../melody/scale';
-import { audioContext, playTone, unlock } from './tone';
+import { audioContext, playTone, scheduleTone, unlock } from './tone';
 
 /**
- * The instrument's sound: a grand piano, one short recording per key in public/piano/
+ * The ladder's sound: a grand piano, one short recording per rung in public/piano/
  * (made by `npm run piano`, docs/architecture/decisions/013-piano-samples.md). The notes load at the
  * first touch or key press; one that cannot be loaded or decoded plays the plain tone instead.
  */
@@ -50,6 +50,54 @@ export function loadPianoOnFirstUse(): void {
   window.addEventListener('pointerdown', first, true);
   window.addEventListener('keydown', first, true);
 }
+
+/**
+ * Wait until the eight notes are decoded, or `ms` at most: the first touch on an iPhone starts the
+ * decoding, and a note that is not ready by then plays the plain tone instead.
+ */
+export function pianoReady(ms = 600): Promise<void> {
+  preloadPiano();
+  const all = Promise.all(SCALE.map((note) => load(note.pitch))).then(() => undefined);
+  return Promise.race([all, new Promise<void>((done) => setTimeout(done, ms))]);
+}
+
+/**
+ * One piano note on the audio clock: rung `step` from `start` for `seconds`, then a release of
+ * `release` seconds, at `volume`, played at `rate` (do on G, A or D: the same recording slower or
+ * faster), into `out`. A note not yet loaded plays the plain tone at the same pitch.
+ */
+export function scheduleNote(
+  step: number,
+  start: number,
+  seconds: number,
+  volume: number,
+  rate: number,
+  out: AudioNode,
+  release = 0.3,
+): void {
+  const note = SCALE[step];
+  const ac = audioContext();
+  if (!note || !ac || volume <= 0) return;
+  const buffer = ready.get(note.pitch);
+  if (!buffer) {
+    scheduleTone(note.freq * rate, start, seconds, volume, out);
+    return;
+  }
+  const src = ac.createBufferSource();
+  const gain = ac.createGain();
+  const end = start + seconds;
+  src.buffer = buffer;
+  src.playbackRate.value = rate;
+  gain.gain.setValueAtTime(PIANO_LEVEL * volume, start);
+  gain.gain.setValueAtTime(PIANO_LEVEL * volume, end);
+  gain.gain.linearRampToValueAtTime(0.0001, end + release);
+  src.connect(gain);
+  gain.connect(out);
+  src.start(start);
+  src.stop(end + release + 0.05);
+}
+
+const PIANO_LEVEL = 0.8;
 
 /** A key press: the piano note now; the first time, as soon as it has loaded, or the plain tone if that takes too long. */
 export function playPiano(step: number): void {

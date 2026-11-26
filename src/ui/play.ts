@@ -1,7 +1,7 @@
 import { playPiano } from '../audio/piano';
 import { SCALE } from '../melody/scale';
 import { keyPressed } from '../round/controller';
-import { lit, plays } from '../state';
+import { lit, plays } from '../legacy-state';
 
 /** Play a note of the scale on the instrument: its piano note, its dot on the key, its mark on the staff. */
 export function playNote(step: number): void {

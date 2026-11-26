@@ -1,7 +1,7 @@
 import { answerInstall, install, installAnswered, installPrompt, isInstalled, isIos } from '../install';
 import { isDone } from '../progress/levels';
 import { LEVELS } from '../progress/store';
-import { progress, t } from '../state';
+import { progress, t } from '../legacy-state';
 import { useMedia } from './useMedia';
 
 /**

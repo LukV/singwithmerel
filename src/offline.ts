@@ -1,5 +1,5 @@
 import { effect } from '@preact/signals';
-import { round } from './round/controller';
+import { running } from './pass/player';
 
 /**
  * Registers the service worker (build/sw-template.js) in the built site only, so Merel works
@@ -7,8 +7,8 @@ import { round } from './round/controller';
  * into view, which matters on a phone where the app is rarely closed.
  *
  * When a new release has taken over while the page is open, the page reloads itself quietly,
- * so an installed app that is only ever resumed still moves on: at once if no round is under
- * way, otherwise when the round is closed or the app goes to the background. Progress is kept
+ * so an installed app that is only ever resumed still moves on: at once if no pass is under
+ * way, otherwise when the pass ends or the app goes to the background. The settings are kept
  * on the device, so a reload loses nothing.
  */
 export function keepOffline(): void {
@@ -25,7 +25,7 @@ export function keepOffline(): void {
   };
   const reloadWhenIdle = () => {
     if (!waiting) return;
-    if (document.visibilityState === 'hidden' || round.value === null) reload();
+    if (document.visibilityState === 'hidden' || !running.value) reload();
   };
 
   navigator.serviceWorker.addEventListener('controllerchange', () => {
@@ -34,7 +34,7 @@ export function keepOffline(): void {
     reloadWhenIdle();
   });
   effect(() => {
-    void round.value; // a round that closes is a good moment
+    void running.value; // a pass that ends is a good moment
     reloadWhenIdle();
   });
 

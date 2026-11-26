@@ -1,23 +1,28 @@
-/* The tokens of docs/design/DESIGN.md. Colour belongs to a note and is the same everywhere. */
+/* The tokens of docs/design/DESIGN.md. Colour means whose turn it is, and nothing else. */
+@font-face {
+  font-family: 'Archivo';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 100 900;
+  font-stretch: 62% 125%;
+  src: url('@fontsource-variable/archivo/files/archivo-latin-wdth-normal.woff2') format('woff2-variations');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329,
+    U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
 :root {
-  --ink: #121212;
-  --paper: #f4f3ef;
-  --quiet: #6b6b6b;
-  --on-ink: #ffffff;
-  --beak: #ff8a1f;
-  --bow: #e5354b;
+  --ink: #141414;
+  --paper: #efefea;
+  --quiet-ink: #a3a39b;
+  --quiet-paper: #6c6c66;
+  --hairline: #3a3a36;
+  --play: #2443d6;
+  --sing: #e5341c;
+  --on-turn: #ffffff;
 
-  --note-do: #e5354b;
-  --note-re: #f58a2a;
-  --note-mi: #f4c83f;
-  --note-fa: #45b97c;
-  --note-sol: #4aa8e8;
-  --note-la: #8a6be0;
-  --note-si: #e86bb0;
-
-  --font-hand: 'Kalam', 'Comic Sans MS', cursive;
-  --font-text: 'Hanken Grotesk', system-ui, sans-serif;
+  --font: 'Archivo', 'Helvetica Neue', Arial, sans-serif;
 
   --touch: 44px;
-  --dock-handle: 52px;
+  --fade: 0.45;
+  --turn: 220ms ease;
+  --slide: 300ms cubic-bezier(0.2, 0.85, 0.25, 1);
 }

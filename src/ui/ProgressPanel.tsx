@@ -2,7 +2,7 @@ import { useEffect, useState } from 'preact/hooks';
 import { decodeProgress, encodeProgress } from '../progress/code';
 import { empty } from '../progress/store';
 import { stop } from '../round/controller';
-import { progress, setProgress, t } from '../state';
+import { progress, setProgress, t } from '../legacy-state';
 
 /** The progress code, to copy and to paste back in another browser. */
 export function ProgressPanel() {

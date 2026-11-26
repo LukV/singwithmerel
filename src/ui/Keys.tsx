@@ -1,5 +1,5 @@
 import { SCALE, noteColour } from '../melody/scale';
-import { lit, t } from '../state';
+import { lit, t } from '../legacy-state';
 import { playNote } from './play';
 
 /** The black keys sit between do-re, re-mi, fa-sol, sol-la and la-si. They do not play. */

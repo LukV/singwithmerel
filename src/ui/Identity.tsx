@@ -2,7 +2,7 @@ import { useEffect, useRef } from 'preact/hooks';
 import wordmark from '../../docs/design/assets/signs/wordmark.svg?clean&ink';
 import { unlock } from '../audio/tone';
 import { preloadVoice } from '../audio/voice';
-import { lang, started, t } from '../state';
+import { lang, started, t } from '../legacy-state';
 import { Header } from './Header';
 import { HandRule } from './HandRule';
 import { Merel } from './merel/Merel';

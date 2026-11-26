@@ -1,6 +1,6 @@
 import { LANGS, pathFor, type Lang } from '../i18n/langs';
 import { STRINGS } from '../i18n/strings';
-import { applyLang, lang, page, t } from '../state';
+import { applyLang, lang, page, t } from '../legacy-state';
 
 export function Header() {
   const s = t.value;

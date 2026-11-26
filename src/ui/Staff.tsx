@@ -3,7 +3,7 @@ import { useRef } from 'preact/hooks';
 import { voice } from '../listen/listening';
 import { SCALE, noteColour } from '../melody/scale';
 import { round } from '../round/controller';
-import { plays, t } from '../state';
+import { plays, t } from '../legacy-state';
 import { handLine } from './hand';
 import { staffLayout, type StaffLayout } from './staffLayout';
 import { staffView } from './staffView';

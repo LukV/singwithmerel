@@ -1,3 +1,5 @@
+import type { ExerciseId } from '../melody/exercises';
+import type { Label, Speed } from '../pass/timeline';
 import type { Lang } from './langs';
 import en from './en';
 import fr from './fr';
@@ -112,6 +114,47 @@ export interface Strings {
     code: string;
   };
   merel: { waiting: string; singing: string; thinking: string; listening: string; bowing: string };
+  /** The ladder (docs/design/ladder/_about.md). */
+  ladder: LadderStrings;
+}
+
+export interface LadderStrings {
+  stageLabel: string;
+  /** The twelve pitch names from C, as this language writes them; French uses fixed solfege. */
+  pitchNames: [string, string, string, string, string, string, string, string, string, string, string, string];
+  /** The key at the top right: do on C is "C major". */
+  key: (pitch: string) => string;
+  /** The speed at the top right. */
+  perMinute: (n: number) => string;
+  labels: Record<Label, string>;
+  /** The tag after a tap on a rung: its pitch, or its name where letters are not shown. */
+  tapped: (name: string, pitch: string | null, high: boolean) => string;
+  /** A rung, for screen readers. */
+  rung: (name: string, pitch: string | null, high: boolean) => string;
+  /** "08 notes", at rest. */
+  notes: (n: string) => string;
+  ready: string;
+  done: string;
+  /** Luk's sentence, translated, not rephrased. */
+  footnote: string;
+  keysHint: string;
+  exercise: string;
+  sing: string;
+  close: string;
+  exercises: Record<ExerciseId, string>;
+  speed: string;
+  speeds: Record<Speed, string>;
+  root: string;
+  soft: string;
+  on: string;
+  off: string;
+  play: string;
+  stop: string;
+  again: string;
+  playHint: string;
+  listenHint: (k: number, n: number) => string;
+  singHint: (k: number, n: number) => string;
+  noSound: string;
 }
 
 export const STRINGS: Record<Lang, Strings> = { en, fr, nl };

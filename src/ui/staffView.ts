@@ -1,7 +1,7 @@
 import { computed } from '@preact/signals';
 import { SCALE_UP } from '../melody/melody';
 import { round, sounding } from '../round/controller';
-import { lit } from '../state';
+import { lit } from '../legacy-state';
 
 /**
  * What the staff shows: the notes, with their rhythm, and how each is marked.

@@ -22,12 +22,13 @@ test('installable, and after the first visit Merel starts and plays offline', as
   await context.setOffline(true);
   for (const path of ['/fr/', '/nl', '/']) {
     await page.goto(path);
-    await expect(page.locator('.identity__wordmark')).toBeVisible();
+    await expect(page.locator('.wordmark')).toBeVisible();
   }
   await page.goto('/en/');
-  await page.getByRole('button', { name: 'Start' }).first().click();
-  await page.keyboard.press('g');
-  await expect(page.locator('.instrument__note')).toHaveText('sol');
+  await page.locator('.rung').nth(4).click();
+  await expect(page.locator('.stage__word')).toHaveText('sol');
+  await page.getByRole('button', { name: 'Play' }).click();
+  await expect(page.locator('.stage')).toHaveAttribute('data-phase', 'play');
   await context.setOffline(false);
 });
 

@@ -2,7 +2,7 @@ import { useState } from 'preact/hooks';
 import { completeRound } from '../progress/levels';
 import { empty } from '../progress/store';
 import { stop } from '../round/controller';
-import { progress, setProgress } from '../state';
+import { progress, setProgress } from '../legacy-state';
 
 /**
  * Development only (`npm run dev`): fill a dot on a level, or start over, so levels can be
