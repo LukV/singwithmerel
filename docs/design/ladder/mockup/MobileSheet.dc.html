@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Mobile, exercise sheet</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+.tag{font:700 12px Archivo,Arial,sans-serif;font-stretch:75%;letter-spacing:.14em;text-transform:uppercase}
+.row{all:unset;cursor:pointer;display:flex;align-items:center;gap:14px;height:50px;padding:0 18px;box-sizing:border-box;width:100%}
+.row b{font:800 18px Archivo,Arial,sans-serif;font-stretch:87%;flex:1}
+.row svg{flex:none}
+.opt{all:unset;cursor:pointer;font:500 16px Archivo,Arial,sans-serif;color:#6C6C66;min-height:44px;display:inline-flex;align-items:center}
+.on{color:#141414;font-weight:800}
+.set{display:flex;align-items:center;gap:16px;padding:0 18px;height:46px}
+.set .tag{width:92px;color:#6C6C66}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; background: #141414; color: #EFEFEA; font-family: Archivo, Arial, sans-serif; display: flex; flex-direction: column">
+  <div style="display: flex; justify-content: space-between; align-items: flex-start; padding: 16px 18px 14px">
+    <div style="font-weight: 900; font-stretch: 62%; font-size: 32px; line-height: 0.9; letter-spacing: 0.04em; text-transform: uppercase">Merel</div>
+    <div class="tag" style="color: #A3A39B; text-align: right; line-height: 1.5">C major<br>66 per minute</div>
+  </div>
+  <div style="height: 92px; background: #EFEFEA; color: #141414; opacity: 0.3; padding: 14px 18px; box-sizing: border-box; display: flex; justify-content: space-between">
+    <div class="tag" style="font-size: 13px; display: flex; align-items: center; gap: 9px; height: 14px"><span style="width: 10px; height: 10px; border-radius: 50%; background: #141414"></span>Ready</div>
+    <div class="tag" style="font-size: 13px; font-weight: 500">08 notes</div>
+  </div>
+
+  <div style="flex: 1; background: #EFEFEA; color: #141414; margin-top: 10px; padding: 16px 0 0; display: flex; flex-direction: column">
+    <div style="display: flex; justify-content: space-between; align-items: center; padding: 0 18px 10px">
+      <span class="tag" style="color: #6C6C66">Sing</span>
+      <button class="tag" style="all: unset; cursor: pointer; font: 700 12px Archivo, Arial, sans-serif; font-stretch: 75%; letter-spacing: 0.14em; text-transform: uppercase; min-height: 28px">Close</button>
+    </div>
+    <button class="row" style="background: #141414; color: #EFEFEA">
+      <svg width="48" height="26" viewBox="0 0 48 26" aria-hidden="true"><polyline points="3,23 45,3" fill="none" stroke="currentColor" stroke-width="4.4" stroke-linecap="round" stroke-dasharray="0 6.64"></polyline></svg>
+      <b>Up the scale</b><span class="tag">08 notes</span>
+    </button>
+    <button class="row">
+      <svg width="48" height="26" viewBox="0 0 48 26" aria-hidden="true"><polyline points="3,3 45,23" fill="none" stroke="currentColor" stroke-width="4.4" stroke-linecap="round" stroke-dasharray="0 6.64"></polyline></svg>
+      <b>Down the scale</b><span class="tag" style="color: #6C6C66">08 notes</span>
+    </button>
+    <button class="row">
+      <svg width="48" height="26" viewBox="0 0 48 26" aria-hidden="true"><polyline points="3,23 24,3 45,23" fill="none" stroke="currentColor" stroke-width="4.4" stroke-linecap="round" stroke-dasharray="0 7.25"></polyline></svg>
+      <b>Up and down</b><span class="tag" style="color: #6C6C66">15 notes</span>
+    </button>
+    <button class="row">
+      <svg width="48" height="26" viewBox="0 0 48 26" aria-hidden="true"><polyline points="3,23 10,15 8,19 17,10 15,14 24,5 22,9 31,3" fill="none" stroke="currentColor" stroke-width="4.4" stroke-linecap="round" stroke-dasharray="0 7.2"></polyline></svg>
+      <b>In thirds</b><span class="tag" style="color: #6C6C66">12 notes</span>
+    </button>
+    <button class="row">
+      <svg width="48" height="26" viewBox="0 0 48 26" aria-hidden="true"><polyline points="3,23 12,15 21,9 30,3 37,9 44,15" fill="none" stroke="currentColor" stroke-width="4.4" stroke-linecap="round" stroke-dasharray="0 9.6"></polyline></svg>
+      <b>Do mi sol do</b><span class="tag" style="color: #6C6C66">07 notes</span>
+    </button>
+
+    <div class="tag" style="color: #6C6C66; padding: 18px 18px 4px">By ear</div>
+    <div style="display: flex; align-items: center; gap: 14px; padding: 0 18px; height: 50px">
+      <svg width="48" height="26" viewBox="0 0 48 26" aria-hidden="true"><circle cx="8" cy="22" r="2.2" fill="#141414"></circle><text x="24" y="19" font-family="Archivo, Arial" font-weight="900" font-size="20" fill="#141414">?</text></svg>
+      <b style="font: 800 18px Archivo, Arial, sans-serif; font-stretch: 87%">Find the note</b>
+    </div>
+    <div style="display: flex; gap: 18px; padding: 0 18px 0 80px">
+      <button class="opt">do re mi</button><button class="opt on">[ do to sol ]</button><button class="opt">all eight</button>
+    </div>
+
+    <div style="margin: 14px 18px 6px; height: 2px; background: #141414"></div>
+    <div class="set"><span class="tag">Speed</span><button class="opt">Slow</button><button class="opt on">[ Easy ]</button><button class="opt">Brisk</button></div>
+    <div class="set"><span class="tag">Do sits on</span><button class="opt">G</button><button class="opt">A</button><button class="opt on">[ C ]</button><button class="opt">D</button></div>
+    <div class="set"><span class="tag">Soft piano</span><button class="opt on">[ On ]</button><button class="opt">Off</button></div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

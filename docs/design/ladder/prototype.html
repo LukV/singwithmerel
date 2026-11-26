@@ -1,0 +1,453 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Merel</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&display=swap" rel="stylesheet">
+<style>
+/* Layout idea: a two-ink print with one instrument. The stage is a ladder: eight rungs spaced
+   by the real pitch interval, and the note in play, set huge, climbs from rung to rung. The whole
+   stage turns blue while the piano plays and red while you sing. Everything you configure
+   lives in one compact bar below, operated with round transport buttons. */
+:root {
+  --paper: #EFEFEA;
+  --ink: #141414;
+  --quiet: #6C6C66;
+  --hair: #C9C9C1;
+  --play: #2443D6;
+  --sing: #E5341C;
+  --font: "Archivo", "Helvetica Neue", Arial, sans-serif;
+  color-scheme: light;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body { background: var(--paper); color: var(--ink); font-family: var(--font); font-size: 16px; line-height: 1.4; }
+button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
+main { max-width: 520px; margin: 0 auto; padding: 12px 18px 36px; display: flex; flex-direction: column; gap: 14px; }
+.tag { font-stretch: 75%; font-weight: 700; font-size: 13px; letter-spacing: .14em; text-transform: uppercase; }
+
+header { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+header .name { font-weight: 800; font-size: 15px; margin: 0; }
+header .key { color: var(--quiet); font-weight: 500; }
+
+/* The stage */
+.stage {
+  position: relative; height: 448px; margin: 0 -18px; overflow: hidden;
+  background: var(--paper); color: var(--ink);
+  border-top: 2px solid var(--ink); border-bottom: 2px solid var(--ink);
+  transition: background-color .22s ease, color .22s ease, border-color .22s ease;
+}
+.stage[data-phase="play"] { background: var(--play); border-color: var(--play); color: #fff; }
+.stage[data-phase="sing"] { background: var(--sing); border-color: var(--sing); color: #fff; }
+.top { position: absolute; left: 18px; right: 18px; top: 14px; display: flex; justify-content: space-between; gap: 12px; pointer-events: none; }
+.phase { display: flex; align-items: center; gap: 9px; }
+.phase::before { content: ""; width: 10px; height: 10px; border-radius: 50%; background: currentColor; flex: none; }
+.count { font-variant-numeric: tabular-nums; font-weight: 500; }
+.msg { position: absolute; left: 18px; right: 18px; top: 40px; font-size: 15px; font-weight: 500; text-wrap: balance; pointer-events: none; }
+
+.rung { position: absolute; left: 0; right: 0; }
+.rung .bar { position: absolute; left: 18px; right: 18px; height: 1.5px; background: currentColor; opacity: .28; transition: opacity .15s ease; }
+.rung .lab { position: absolute; right: 18px; display: flex; gap: 7px; align-items: baseline; font-stretch: 75%; font-weight: 800; font-size: 14px; line-height: 1; opacity: .55; transition: opacity .15s ease; }
+.rung .lab i { font-style: normal; font-weight: 500; font-size: 11px; font-stretch: 100%; }
+.rung.now .bar { opacity: 1; height: 3px; }
+.rung.now .lab { opacity: 1; }
+.rung.tried .lab { text-decoration: line-through; opacity: .35; }
+.rung.off { cursor: default; }
+.rung.off .bar { opacity: .1; }
+.rung.off .lab { opacity: .2; }
+
+.word {
+  position: absolute; left: 14px; top: 0; pointer-events: none; white-space: nowrap;
+  font-stretch: 62%; font-weight: 900; font-size: 124px; line-height: 1; letter-spacing: -.02em;
+  transition: transform .3s cubic-bezier(.2, .85, .25, 1);
+  will-change: transform;
+}
+.word.long { font-size: 84px; }
+
+.note { font-size: 13px; color: var(--quiet); margin: 0; }
+
+/* The control bar */
+.bar { display: flex; align-items: center; justify-content: space-between; gap: 14px; }
+.pick { text-align: left; display: flex; flex-direction: column; gap: 2px; min-width: 0; padding: 6px 0; }
+.pick .tag { color: var(--quiet); font-size: 12px; }
+.pick .val { font-weight: 800; font-size: 21px; font-stretch: 87%; line-height: 1.15; display: flex; align-items: center; gap: 8px; }
+.pick .val svg { flex: none; transition: transform .15s ease; }
+.pick[aria-expanded="true"] .val svg { transform: rotate(180deg); }
+.transport { display: flex; align-items: flex-start; gap: 12px; flex: none; }
+.rnd { display: flex; flex-direction: column; align-items: center; gap: 5px; }
+.rnd .disc { width: 52px; height: 52px; border-radius: 50%; border: 2px solid var(--ink); display: grid; place-items: center; }
+.rnd.main .disc { width: 72px; height: 72px; background: var(--ink); color: var(--paper); }
+.rnd .tag { font-size: 10px; color: var(--quiet); }
+.rnd:not(.main) { padding-top: 10px; }
+.rnd:active .disc { transform: scale(.94); }
+
+.panel { border-top: 2px solid var(--ink); padding-top: 14px; display: flex; flex-direction: column; gap: 16px; }
+.group { display: flex; flex-direction: column; gap: 8px; }
+.group > .tag { color: var(--quiet); font-size: 12px; }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.chips button { font-size: 15px; font-weight: 500; padding: 8px 13px; min-height: 40px; border: 1.5px solid var(--ink); border-radius: 999px; }
+.chips button[aria-pressed="true"] { background: var(--ink); color: var(--paper); }
+.check { display: flex; align-items: center; gap: 10px; font-size: 15px; }
+.check input { width: 20px; height: 20px; accent-color: var(--ink); }
+:focus-visible { outline: 3px solid var(--play); outline-offset: 2px; }
+.stage :focus-visible { outline-color: currentColor; outline-offset: -3px; }
+[hidden] { display: none !important; }
+@media (prefers-reduced-motion: reduce) { .word, .stage { transition: none; } }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <p class="name tag">Merel</p>
+    <span class="key tag" id="key">C major</span>
+  </header>
+
+  <section class="stage" id="stage" aria-label="Scale ladder">
+    <div id="rungs"></div>
+    <div class="word" id="word" aria-hidden="true">do</div>
+    <div class="top"><span class="phase tag" id="phase" aria-live="polite">Ready</span><span class="count tag" id="count"></span></div>
+    <div class="msg" id="msg" aria-live="polite"></div>
+  </section>
+
+  <p class="note">The height difference between steps represents the pitch interval. Mi–fa and si–do are half steps.</p>
+
+  <div class="bar">
+    <button class="pick" id="pick" aria-expanded="false" aria-controls="panel">
+      <span class="tag">Exercise</span>
+      <span class="val"><span id="pick-val">Up the scale</span>
+        <svg width="14" height="9" viewBox="0 0 14 9" aria-hidden="true"><path d="M1 1l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.2"/></svg>
+      </span>
+    </button>
+    <div class="transport">
+      <button class="rnd" id="reveal" hidden><span class="disc">
+        <svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true"><circle cx="11" cy="11" r="8" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="11" cy="11" r="3" fill="currentColor"/></svg>
+      </span><span class="tag">Show</span></button>
+      <button class="rnd" id="again" hidden><span class="disc">
+        <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12a7 7 0 1 1-2.2-5.1" fill="none" stroke="currentColor" stroke-width="2"/><path d="M17.5 2.5v5h-5" fill="none" stroke="currentColor" stroke-width="2"/></svg>
+      </span><span class="tag">Again</span></button>
+      <button class="rnd main" id="go"><span class="disc">
+        <svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true">
+          <path id="ic-play" d="M8 4.5v17l14-8.5z" fill="currentColor"/>
+          <rect id="ic-stop" x="6" y="6" width="14" height="14" rx="1.5" fill="currentColor" style="display:none"/>
+        </svg>
+      </span><span class="tag" id="go-tag">Play</span></button>
+    </div>
+  </div>
+
+  <div class="panel" id="panel" hidden>
+    <div class="group">
+      <span class="tag">Sing</span>
+      <div class="chips" data-key="ex">
+        <button data-v="up">Up the scale</button>
+        <button data-v="down">Down the scale</button>
+        <button data-v="updown">Up and down</button>
+        <button data-v="thirds">In thirds</button>
+        <button data-v="triad">Do mi sol do</button>
+      </div>
+    </div>
+    <div class="group">
+      <span class="tag">Listen and find the note</span>
+      <div class="chips" data-key="ex">
+        <button data-v="find3">do re mi</button>
+        <button data-v="find5">do to sol</button>
+        <button data-v="find8">All eight</button>
+      </div>
+    </div>
+    <div class="group">
+      <span class="tag">Speed</span>
+      <div class="chips" data-key="speed">
+        <button data-v="50">Slow</button>
+        <button data-v="66">Easy</button>
+        <button data-v="88">Brisk</button>
+      </div>
+    </div>
+    <div class="group">
+      <span class="tag">Do sits on</span>
+      <div class="chips" data-key="voice">
+        <button data-v="55">G, lower</button>
+        <button data-v="57">A, lower</button>
+        <button data-v="60">C</button>
+        <button data-v="62">D, higher</button>
+      </div>
+    </div>
+    <label class="check" for="guide"><input type="checkbox" id="guide" checked> Piano plays softly while I sing</label>
+  </div>
+</main>
+
+<script>
+(function () {
+  var SYL = ['do', 're', 'mi', 'fa', 'sol', 'la', 'si', 'do'];
+  var SEMI = [0, 2, 4, 5, 7, 9, 11, 12];
+  var LETTERS = ['C', 'C♯', 'D', 'E♭', 'E', 'F', 'F♯', 'G', 'A♭', 'A', 'B♭', 'B'];
+  var PATTERNS = {
+    up: [0, 1, 2, 3, 4, 5, 6, 7],
+    down: [7, 6, 5, 4, 3, 2, 1, 0],
+    updown: [0, 1, 2, 3, 4, 5, 6, 7, 6, 5, 4, 3, 2, 1, 0],
+    thirds: [0, 2, 1, 3, 2, 4, 3, 5, 4, 6, 5, 7],
+    triad: [0, 2, 4, 7, 4, 2, 0]
+  };
+  var NAMES = { up: 'Up the scale', down: 'Down the scale', updown: 'Up and down', thirds: 'In thirds', triad: 'Do mi sol do',
+    find3: 'By ear', find5: 'By ear', find8: 'By ear' };
+  var $ = function (id) { return document.getElementById(id); };
+  var stage = $('stage'), rungsEl = $('rungs'), wordEl = $('word'), phaseEl = $('phase'), countEl = $('count'), msgEl = $('msg');
+  var go = $('go'), again = $('again'), reveal = $('reveal'), panel = $('panel'), pick = $('pick');
+  var running = false, timers = [], ctx = null, bus = null, runId = 0;
+  var rungs = [], ys = [], cur = { s: 0 };
+  var quiz = { target: null, found: false };
+  var set = { ex: 'up', speed: '66', voice: '60', guide: true };
+
+  try { var saved = JSON.parse(localStorage.getItem('ladder-settings-2') || '{}'); for (var k in set) if (saved[k] != null) set[k] = saved[k]; } catch (e) {}
+  function save() { try { localStorage.setItem('ladder-settings-2', JSON.stringify(set)); } catch (e) {} }
+
+  function ear() { return set.ex.indexOf('find') === 0; }
+  function pool() { return ear() ? parseInt(set.ex.slice(4), 10) : 8; }
+  function root() { return parseInt(set.voice, 10); }
+  function beat() { return 60 / parseInt(set.speed, 10); }
+  function freq(i) { return 440 * Math.pow(2, (root() + SEMI[i] - 69) / 12); }
+  function letter(i) { return LETTERS[(root() + SEMI[i]) % 12]; }
+  function two(n) { return (n < 10 ? '0' : '') + n; }
+
+  /* The ladder: eight rungs, spaced by semitones. A rung's tap area runs to the midpoints of its neighbours. */
+  function build() {
+    rungsEl.innerHTML = '';
+    rungs = SYL.map(function (s, i) {
+      var b = document.createElement('button');
+      b.type = 'button'; b.className = 'rung';
+      b.innerHTML = '<span class="bar"></span><span class="lab">' + s + '<i></i></span>';
+      b.addEventListener('click', function () { tap(i); });
+      rungsEl.appendChild(b);
+      return b;
+    });
+  }
+  function layout() {
+    var H = stage.clientHeight, fs = parseFloat(getComputedStyle(wordEl).fontSize);
+    var bottom = H - 24, topRoom = 78 + 124 * 0.76, unit = (bottom - topRoom) / 12;
+    ys = SEMI.map(function (s) { return bottom - s * unit; });
+    cur.unit = unit; cur.bottom = bottom;
+    rungs.forEach(function (b, i) {
+      var top = i === 7 ? ys[i] - 26 : (ys[i] + ys[i + 1]) / 2;
+      var bot = i === 0 ? H : (ys[i] + ys[i - 1]) / 2;
+      b.style.top = top + 'px'; b.style.height = (bot - top) + 'px';
+      b.querySelector('.bar').style.top = (ys[i] - top) + 'px';
+      b.querySelector('.lab').style.top = (ys[i] - top - 17) + 'px';
+      b.querySelector('i').textContent = letter(i);
+      b.setAttribute('aria-label', SYL[i] + (i === 7 ? ' high' : '') + ', ' + letter(i));
+      b.classList.toggle('off', i >= pool());
+    });
+    place(fs);
+  }
+  function place(fs) {
+    fs = fs || parseFloat(getComputedStyle(wordEl).fontSize);
+    // Archivo's baseline sits about 0.834em below the top of a line-height 1 box
+    var y = cur.bottom - cur.s * cur.unit - 0.834 * fs - 5;
+    wordEl.style.transform = 'translateY(' + y.toFixed(1) + 'px)';
+  }
+  function mark(i) { rungs.forEach(function (b, j) { b.classList.toggle('now', j === i); }); }
+  function clearTried() { rungs.forEach(function (b) { b.classList.remove('tried'); }); }
+
+  // o: {label, msg, word, i (rung), s (semitone, when no rung), phase, count, mark}
+  function show(o) {
+    phaseEl.textContent = o.label; msgEl.textContent = o.msg || ''; countEl.textContent = o.count || '';
+    stage.dataset.phase = o.phase || '';
+    wordEl.textContent = o.word; wordEl.classList.toggle('long', o.word.length > 3);
+    cur.s = o.i != null ? SEMI[o.i] : (o.s || 0);
+    mark(o.mark === false ? null : o.i);
+    place();
+  }
+  function transport(icon, tag, extras) {
+    $('ic-play').style.display = icon === 'stop' ? 'none' : '';
+    $('ic-stop').style.display = icon === 'stop' ? '' : 'none';
+    $('go-tag').textContent = tag; go.setAttribute('aria-label', tag);
+    again.hidden = !extras; reveal.hidden = !extras;
+  }
+
+  /* Sound: the recorded piano notes C4 to C5, shifted by playback speed for another do. */
+  function audio() {
+    if (!ctx) {
+      var AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return null;
+      ctx = new AC();
+    }
+    if (ctx.state === 'suspended') { ctx.resume().catch(function () {}); }
+    return ctx;
+  }
+  function newBus() { bus = ctx.createGain(); bus.gain.value = 0.9; bus.connect(ctx.destination); return bus; }
+  var FILES = ['C4', 'D4', 'E4', 'F4', 'G4', 'A4', 'B4', 'C5'], raw = [], bufs = [], decoding = null;
+  FILES.forEach(function (n, i) {
+    raw[i] = fetch('piano/' + n + '.mp3').then(function (r) { if (!r.ok) throw 0; return r.arrayBuffer(); }).catch(function () { return null; });
+  });
+  function decode() {
+    if (!decoding) {
+      decoding = Promise.all(raw.map(function (p, i) {
+        return p.then(function (ab) { return ab ? ctx.decodeAudioData(ab) : null; })
+          .then(function (b) { bufs[i] = b; }).catch(function () {});
+      }));
+    }
+    return decoding;
+  }
+  function ready(fn) {
+    if (!audio()) { fn(); return; }
+    var done = false, once = function () { if (!done) { done = true; fn(); } };
+    decode().then(once); setTimeout(once, 600);
+  }
+  function tone(f, when, dur, vol, out) { // stands in when a recording is missing
+    var o = ctx.createOscillator(), g = ctx.createGain(), end = when + dur;
+    o.type = 'triangle'; o.frequency.value = f;
+    g.gain.setValueAtTime(0.0001, when);
+    g.gain.linearRampToValueAtTime(0.4 * vol, when + 0.04);
+    g.gain.setValueAtTime(0.4 * vol, Math.max(when + 0.05, end - 0.08));
+    g.gain.linearRampToValueAtTime(0.0001, end);
+    o.connect(g); g.connect(out); o.start(when); o.stop(end + 0.05);
+  }
+  function note(i, when, dur, vol, out) {
+    if (vol <= 0) return;
+    var buf = bufs[i];
+    if (!buf) { tone(freq(i), when, dur, vol, out); return; }
+    var src = ctx.createBufferSource(), g = ctx.createGain(), end = when + dur;
+    src.buffer = buf; src.playbackRate.value = Math.pow(2, (root() - 60) / 12);
+    g.gain.setValueAtTime(vol, when);
+    g.gain.setValueAtTime(vol, end);
+    g.gain.linearRampToValueAtTime(0.0001, end + 0.3);
+    src.connect(g); g.connect(out);
+    src.start(when); src.stop(end + 0.35);
+  }
+  function stop() {
+    runId++; timers.forEach(clearTimeout); timers = [];
+    if (bus && ctx) {
+      var old = bus;
+      try { old.gain.setTargetAtTime(0, ctx.currentTime, 0.02); } catch (e) {}
+      setTimeout(function () { try { old.disconnect(); } catch (e) {} }, 200);
+      bus = null;
+    }
+    running = false;
+  }
+  // events: [{i, vol, len (beats), view: what show() gets}]
+  function run(events, done) {
+    stop();
+    if (!audio()) { msgEl.textContent = 'This browser cannot play sound.'; return; }
+    running = true;
+    var my = runId;
+    ready(function () { if (my === runId) play(events, done); });
+  }
+  function play(events, done) {
+    var out = newBus(), b = beat(), t = 0, t0 = ctx.currentTime + 0.08;
+    events.forEach(function (ev) {
+      var len = (ev.len || 1) * b;
+      if (ev.i != null) note(ev.i, t0 + t, len * 0.94, ev.vol == null ? 1 : ev.vol, out);
+      timers.push(setTimeout(function () { show(ev.view); }, (t + 0.08) * 1000));
+      t += len;
+    });
+    timers.push(setTimeout(function () { running = false; done && done(); }, (t + 0.1) * 1000));
+  }
+
+  /* Sing: the piano plays the exercise, gives your first note, then it is your turn. */
+  function startSing() {
+    var p = PATTERNS[set.ex], n = p.length, guide = set.guide ? 0.22 : 0, f = p[0], ev = [];
+    function c(k) { return two(k + 1) + ' / ' + two(n); }
+    p.forEach(function (i, k) { ev.push({ i: i, view: { label: 'Listen', word: SYL[i], i: i, phase: 'play', count: c(k) } }); });
+    ev.push({ len: 1, view: { label: 'Your turn next', word: SYL[f], i: f } });
+    ev.push({ i: f, vol: 0.7, len: 2, view: { label: 'Your first note', word: SYL[f], i: f, phase: 'play' } });
+    ev.push({ len: 1, view: { label: 'Breathe in', word: SYL[f], i: f, phase: 'sing' } });
+    p.forEach(function (i, k) { ev.push({ i: i, vol: guide, view: { label: 'Sing', word: SYL[i], i: i, phase: 'sing', count: c(k) } }); });
+    transport('stop', 'Stop');
+    run(ev, function () {
+      transport('play', 'Again');
+      show({ label: 'Well done', msg: 'Once more, or pick another exercise.', word: SYL[f], i: f });
+    });
+  }
+
+  /* Listen: you hear do, then one note. Find its rung; a miss only tells you higher or lower. */
+  var QUESTION = { label: 'Which note?', msg: 'Tap the rung it sits on.', word: '?', s: 6 };
+  function ask(fresh) {
+    if (fresh) {
+      var n = pool(), t;
+      do { t = 1 + Math.floor(Math.random() * (n - 1)); } while (n > 2 && t === quiz.target);
+      quiz.target = t; quiz.found = false; clearTried();
+    }
+    transport('play', 'Skip', true);
+    run([
+      { i: 0, len: 1.5, view: { label: 'This is do', word: 'do', i: 0, phase: 'play' } },
+      { len: 0.5, view: { label: 'This is do', word: 'do', i: 0, phase: 'play' } },
+      { i: quiz.target, len: 2, view: { label: 'Which note?', msg: 'Tap the rung it sits on.', word: '?', s: 6, phase: 'play' } }
+    ], function () { show(QUESTION); });
+  }
+  function found(label) {
+    stop(); quiz.found = true; clearTried();
+    show({ label: label, word: SYL[quiz.target], i: quiz.target, phase: 'play' });
+    ready(function () { note(quiz.target, ctx.currentTime + 0.05, beat() * 1.4, 1, newBus()); });
+    transport('play', 'Next');
+  }
+  function guess(i) {
+    if (i >= pool() || rungs[i].classList.contains('tried')) return;
+    if (i === quiz.target) { found('Yes'); return; }
+    stop();
+    rungs[i].classList.add('tried');
+    show({ label: 'That was ' + SYL[i], msg: 'You hear yours, then the one you are looking for.', word: quiz.target > i ? 'higher' : 'lower', i: i, mark: false });
+    ready(function () {
+      var out = newBus(), b = beat(), t0 = ctx.currentTime + 0.05;
+      note(i, t0, b * 0.9, 0.8, out); note(quiz.target, t0 + b * 1.3, b * 1.6, 1, out);
+    });
+  }
+
+  function tap(i) {
+    if (ear() && quiz.target != null && !quiz.found) { guess(i); return; }
+    if (i >= pool()) return;
+    if (running) { stop(); transport('play', 'Play'); }
+    if (!audio()) return;
+    ready(function () { note(i, ctx.currentTime + 0.02, 0.9, 1, newBus()); });
+    clearTried();
+    show({ label: letter(i) + (i === 7 ? ', high do' : ''), word: SYL[i], i: i, phase: 'play' });
+    timers.push(setTimeout(function () { stage.dataset.phase = ''; }, 800));
+  }
+
+  function idle() {
+    stop(); clearTried();
+    quiz.target = null; quiz.found = false;
+    $('pick-val').textContent = NAMES[set.ex];
+    $('key').textContent = LETTERS[root() % 12] + ' major';
+    transport('play', 'Play');
+    layout();
+    if (ear()) show({ label: 'Ready', msg: 'You hear do, then one more note. Tap the rung it sits on.', word: '?', s: 6 });
+    else { var p = PATTERNS[set.ex]; show({ label: 'Ready', msg: 'Tap a rung to hear it, or press play.', word: SYL[p[0]], i: p[0], count: two(p.length) + ' notes' }); }
+  }
+
+  go.addEventListener('click', function () {
+    if (ear()) { ask(true); return; }
+    if (running) { idle(); phaseEl.textContent = 'Stopped'; }
+    else startSing();
+  });
+  again.addEventListener('click', function () { if (quiz.target != null && !quiz.found) ask(false); });
+  reveal.addEventListener('click', function () { if (quiz.target != null && !quiz.found) found('It is'); });
+  pick.addEventListener('click', function () {
+    panel.hidden = !panel.hidden; pick.setAttribute('aria-expanded', String(!panel.hidden));
+    if (!panel.hidden) panel.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+  });
+  var chipBtns = Array.prototype.slice.call(panel.querySelectorAll('.chips button'));
+  function paintChips() { chipBtns.forEach(function (b) { b.setAttribute('aria-pressed', b.dataset.v === String(set[b.parentNode.dataset.key])); }); }
+  chipBtns.forEach(function (b) {
+    b.type = 'button';
+    b.addEventListener('click', function () {
+      var key = b.parentNode.dataset.key;
+      set[key] = b.dataset.v; paintChips(); save();
+      if (key !== 'speed') idle();
+      if (key === 'ex') { panel.hidden = true; pick.setAttribute('aria-expanded', 'false'); stage.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); }
+    });
+  });
+  $('guide').checked = !!set.guide;
+  $('guide').addEventListener('change', function () { set.guide = this.checked; save(); });
+  document.addEventListener('keydown', function (e) {
+    if (e.target && /^(SELECT|INPUT)$/.test(e.target.tagName)) return;
+    var n = parseInt(e.key, 10);
+    if (n >= 1 && n <= 8) tap(n - 1);
+  });
+  window.addEventListener('resize', function () { layout(); });
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { place(); });
+
+  build(); paintChips(); idle();
+})();
+</script>
+</body>
+</html>

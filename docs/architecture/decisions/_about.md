@@ -2,7 +2,7 @@
 project: merel
 type: context
 status: living
-updated: 2026-11-16
+updated: 2026-11-26
 ---
 # Decisions
 
@@ -28,3 +28,4 @@ updated: 2026-11-16
 | [[016-movable-do]] | Your first note is do: Your turn is judged from where you start, and do follows you | 2026-11-15 |
 | [[017-judge-the-step]] | Judge the step, not the note: the right way by about the right amount; a wrong note resets nothing | 2026-11-16 |
 | [[018-listen-and-sing]] | A singing card has Listen and Sing, a switch; no steps run by themselves; completed cards stay open | 2026-11-16 |
+| [[019-the-ladder]] | Merel becomes the ladder: eight rungs, a piano that leads, no bird, no microphone, no score | 2026-11-26 |

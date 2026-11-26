@@ -2,7 +2,7 @@
 project: merel
 type: planning-system
 status: living
-updated: 2026-11-14
+updated: 2026-11-26
 ---
 # How we work
 
@@ -53,7 +53,7 @@ The skills in `.claude/skills/` run the steps: `start-pitch`, `ship-pitch` and `
 
 ## Files here
 
-- `blocks/`: one note per block. Released: [[1-sing-along|Block 1, Sing along]] (0.1.0), [[2-your-turn|Block 2, Your turn]] (0.2.0). Block 3, [[3-judge-the-step|Judge the step]], is shipped and waits for its release (0.3.0).
+- `blocks/`: one note per block. Released: [[1-sing-along|Block 1, Sing along]] (0.1.0), [[2-your-turn|Block 2, Your turn]] (0.2.0). Block 3, [[3-judge-the-step|Judge the step]], is shipped and waits for its release (0.3.0). Block 4, [[4-the-ladder|The ladder]], is ready to start: it replaces the app with the ladder ([[019-the-ladder]]).
 - `pitches/`: one note per pitch, and `_template.md`. Shipped pitches stay where they are, with status shipped.
 
 ## Later levels

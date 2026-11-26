@@ -2,7 +2,7 @@
 project: merel
 type: context
 status: living
-updated: 2026-11-14
+updated: 2026-11-26
 ---
 # Merel: start here
 
@@ -24,6 +24,8 @@ The visual work lives as artifacts on claude.ai, private to Luk until shared. Li
 
 - [Merel style guide canvas](https://claude.ai/artifact/5seqHFaDNWxYoyJ2sa95wY): page "Style guide" holds the chosen identity, typography and colour, Merel's five poses and the split-screen mockup; page "Earlier rounds" holds what was tried and dropped.
 - [Merel: product requirements](https://claude.ai/artifact/Afo6jNzrQBF28K3jy9ZZfE): the first write-up of the requirements, 14 November 2026. This folder supersedes it.
+- [Merel mockup](https://claude.ai/artifact/SnCbvxAnMZvQvujq7aAX6Z): the canvas for the ladder ([[019-the-ladder]]), public: phone and desktop, 26 November 2026. Its sources are copied into `design/ladder/mockup/`.
+- [Merel prototype](https://claude.ai/artifact/X9zzycvyzYFd9orpD6W4Hu): the working page the ladder comes from, 26 November 2026. Its source is copied to `design/ladder/prototype.html`; [[design/ladder/_about|the ladder: design sources]] says which source rules what.
 
 Merel's voice clips go in the code tree, not in `docs/`: see [[0010-voice-clips]]. The SVG sources of the canvas are copied into `design/assets/` and `design/mockup/`, because Claude Code cannot open the canvas.
 
