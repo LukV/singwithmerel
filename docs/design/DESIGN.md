@@ -1,38 +1,84 @@
 ---
 project: merel
 type: design
-status: draft
-updated: 2026-11-14
+status: living
+updated: 2026-11-26
 ---
 # Design
 
-**In brief.** Black and paper carry everything, hand lettering speaks, and colour is an ink dot that belongs to one note. The look follows Print Club London's hand-drawn identity in spirit, with a clear-line edge from Joost Swarte in how Merel is built: discs and bars, one line weight, a black contour on every coloured shape. The canvases are the reference; this page holds the rules and the tokens a stylesheet needs.
+**In brief.** One lit surface on an ink page: the stage, a ladder of eight rungs spaced by the real pitch interval, with the note in play set huge and climbing it. The stage is paper at rest, blue while the piano plays and red while you sing; colour means whose turn it is, and nothing else. Around it, one list of exercises, one round play button and three settings, in one family, Archivo. The ladder is our notation ([[019-the-ladder]]).
 
 ## Where to look
 
-- [Style guide canvas](https://claude.ai/artifact/5seqHFaDNWxYoyJ2sa95wY), page "Style guide":
-    - **1 · Identity**: wordmark, tagline, Start, Merel, the scale as seven ink dots on a hand-drawn staff.
-    - **2 · Typography and colour**: lettering, small text, buttons, the seven note colours, the hand-drawn signs.
-    - **3 · Merel**: the five poses, animated.
-    - **Mockup · Split screen with challenge feed**: the working prototype of the lesson and the instrument (open it with Play).
-- Same canvas, page "Earlier rounds": what was tried and dropped, kept for reference.
+[[design/ladder/_about|The ladder: design sources]] holds the two sources and says which rules what: `ladder/prototype.html` rules how the stage behaves, sounds and moves; the four artboards in `ladder/mockup/` rule everything around it, on a phone and on a desktop. This page holds the rules and the tokens a stylesheet needs; `src/styles/tokens.css` and `src/styles/ladder.css` follow it.
 
-The canvas lives on claude.ai and Claude Code cannot open it. Its sources are copied here:
+The earlier sources (`assets/merel/`, `assets/signs/`, `mockup/`, and the [style guide canvas](https://claude.ai/artifact/5seqHFaDNWxYoyJ2sa95wY)) describe Merel 0.3 and are no longer used by the app; pitch 4.2 removes the files.
 
-| Path | What | Use |
+## Tokens
+
+| Token | Value | Use |
 |---|---|---|
-| `assets/merel/merel-<pose>.svg` | the five poses, animated (motion CSS inside) | open in a browser to see him move |
-| `assets/merel/merel-<pose>-static.svg` | the same, without motion | the drawing to port into a component |
-| `assets/merel/merel-motion.css` | the keyframes; `class="live p-<pose>"` on the svg starts them | port as is |
-| `assets/signs/wordmark.svg` | MEREL, hand-drawn | use as is |
-| `assets/signs/clef.svg`, `sign-*.svg` | treble clef and the five signs (sing, again, right, note, listen) | use as is, colour by `stroke` |
-| `mockup/*.dc.html` | the canvas artboards' source: identity, type and colour, Merel, and the split-screen mockup | read for layout, copy and the round logic in the script at the bottom; they need the canvas runtime to render, so they do not open on their own |
+| ink | #141414 | the ground of every page; text on paper |
+| paper | #EFEFEA | text on ink; the stage at rest; the play button; the exercise sheet |
+| quiet on ink | #A3A39B | tags, unchosen options, the footnote |
+| quiet on paper | #6C6C66 | tags and unchosen options on the sheet |
+| hairline | #3A3A36 | rules between rows on ink |
+| play | #2443D6 | the stage while the piano plays; text on it is white |
+| sing | #E5341C | the stage while you sing; text on it is white |
 
-Merel's parts are grouped for motion: `m-bob` (whole bird), `m-head`, `m-beak-u` and `m-beak-l`, `m-eye`, `m-tail`, `m-marks` (the dashes and note). Keep those groups when porting.
+## Type
+
+One family, Archivo, a variable font with width and weight axes, self-hosted (the Latin file of `@fontsource-variable/archivo`). Three cuts carry everything.
+
+| Role | Cut |
+|---|---|
+| The word in play, the wordmark MEREL | weight 900 at 62% width, tight tracking; the word in lower case, the wordmark in capitals |
+| Names: an exercise, Play, the chosen option | weight 800 at 87% width |
+| Tags: LISTEN, EXERCISE, 04 / 08, rung names | weight 700 at 75% width, upper case, tracked 0.14em, 12 to 14 px (rung names 800 at 75%, lower case) |
+| Body text | regular width at 500 |
+
+## The stage
+
+- **Rungs.** Eight, do at the bottom, 24 px above the stage's bottom edge. A rung's height above do is its semitones times one unit: 0, 2, 4, 5, 7, 9, 11, 12. The unit is the room up to the top, less 78 px for the top line and 0.76 of the word's size, divided by twelve. Each rung is a thin line with its name, and its letter where the language uses letters (English and Dutch; not French), at the right. The rung in play is 3 px and at full strength; the others are faint lines with labels at 75%.
+- **The word.** The name of the note in play, its baseline 5 px above its rung (Archivo's baseline is 0.834 em below the top of a line-height 1 box), at the left. It is 124 px on a phone and 168 px on a desktop, smaller on a short stage. When the note changes it slides to the new rung in 300 ms with `cubic-bezier(.2, .85, .25, 1)`. The hop from mi to fa is half the hop from re to mi; the motion is never replaced by a fade. Under reduced motion it jumps.
+- **Top line.** Left, a dot and the phase in a tag: Ready, Listen, Your turn next, Your first note, Breathe in, Sing, Well done, Stopped, or after a tap the rung's letter. Right, a counter: `04 / 08` while a pass runs, `08 notes` at rest. Under it, at most one short sentence.
+- **Colour.** Paper with ink text at rest; blue while the piano plays; red while you sing. The change is a 220 ms fade of the whole box.
+- **Touch.** A rung is a button and plays its note when tapped. Its tap area runs to the midpoints of its neighbours, so the half steps get about 38 px on a 500 px phone stage. Keys 1 to 8 do the same.
+
+## Around the stage
+
+- **Ground.** Ink, everywhere. The stage is the only lit surface.
+- **Top.** The wordmark MEREL at the left. At the right, two quiet tag lines: the key (C major; in French, do majeur) and the speed (66 per minute).
+- **Exercises.** A row per exercise: a small dotted contour of its shape (a dot per note, higher for a higher note), its name, its number of notes. The chosen row is paper with ink text (ink with paper text on the sheet).
+- **Options.** Plain words; the chosen one is heavier and in square brackets: `Slow [ Easy ] Brisk`. No pills anywhere. Speed (Slow, Easy, Brisk), Do sits on (G, A, C, D), Soft piano (On, Off).
+- **Transport.** One round paper disc with a play or stop sign: 76 px on a phone, 112 px on a desktop, where its name and a hint stand beside it (Play, Listen first, then sing; Stop, Your turn, note 5 of 8).
+- **Footnote.** "The height difference between steps represents the pitch interval. Mi–fa and ti–do are half steps." Luk's wording, translated, not rephrased; English says ti.
+- **Last line.** The three languages and Privacy and about, as quiet tags.
+
+**On a phone** (narrower than 960 px): the top, the stage (as tall as the screen allows, 380 to 520 px), the footnote, then one row with the exercise button and the disc. The exercise button opens a paper sheet from the bottom with the rows and the options; choosing a row closes it.
+
+**On a desktop** (960 px and wider): exercises are the left rail, the stage the middle, the disc and the options the right rail with the footnote and "Keys 1 to 8 play the rungs" at its foot. While a pass runs, both rails fade to 45%; the stage and the disc stay at full strength.
+
+## Sound and time
+
+From the prototype's script; the numbers are a starting point Luk can tune by ear, and live in `src/pass/timeline.ts`.
+
+- A sing exercise is two passes. The piano plays the exercise (blue). One beat of rest (paper). The first note again for two beats at 0.7 (blue). One beat to breathe (red). Then the same notes in time for you to sing (red), with the piano at 0.22, or silent when Soft piano is off.
+- Speeds: Slow 50, Easy 66, Brisk 88 notes per minute. A note sounds for 0.94 of a beat and rings out over 0.3 s.
+- Do sits on C. G, A and D come from playing the same eight recordings slower or faster.
+- A tap on a rung plays its note for 0.9 s and turns the stage blue for 0.8 s.
+
+## Rules
+
+1. **Colour means whose turn it is**: blue the piano, red you. There are no note colours.
+2. **The ladder is our notation**: the rungs' spacing shows the whole and half steps, and the word names the note.
+3. **Colour is never the only cue**: the phase is always written in the top line, and the disc shows play or stop.
+4. **Touch targets at least 44 px**, the rungs' half steps excepted where a short phone leaves less (never under 24 px). Text contrast at least 4.5:1, with one known exception: white on the sing red is 4.34:1.
+5. **Only the stage moves**: the word slides, the stage changes colour, the rails fade. Nothing else animates, and under reduced motion nothing slides or fades.
 
 ## Icons
 
-Merel's head in profile on a paper tile: a black disc, the orange eye ring and the orange beak, nothing else (Luk, 2026-11-14: the tuft and bow tie were too busy at 16 px). The tile keeps it readable on dark tab bars as well as light ones, down to 16 px. The files are in `assets/icons/`; `preview.png` shows every size on light and dark.
+The bird is gone from the app and stays as its sign on the home screen and the browser tab ([[019-the-ladder]]). The blackbird's head in profile on a paper tile: a black disc, the orange eye ring and the orange beak, nothing else (Luk, 2026-11-14: the tuft and bow tie were too busy at 16 px). The tile keeps it readable on dark tab bars as well as light ones, down to 16 px. The files are in `assets/icons/`; `preview.png` shows every size on light and dark.
 
 | File | Use |
 |---|---|
@@ -43,57 +89,4 @@ Merel's head in profile on a paper tile: a black disc, the orange eye ring and t
 | `icon-maskable-512.png` | the manifest, purpose `maskable`: full-bleed paper, the head inside the safe zone |
 | `icon-maskable.svg`, `icon-32.png` | sources and a small PNG for anything else |
 
-They are copied into `public/` as they are (all but the sources and the preview), with the favicon links in `index.html`; the manifest entries come in pitch 1.3.
-
-## Tokens
-
-| Token | Value | Use |
-|---|---|---|
-| ink | #121212 | text, Merel, the instrument |
-| paper | #F4F3EF | ground |
-| quiet | #6B6B6B | completed exercises |
-| beak | #FF8A1F | Merel's beak and eye ring |
-| bow | #E5354B | Merel's bow tie |
-| note-do | #E5354B | do and high do |
-| note-re | #F58A2A | re |
-| note-mi | #F4C83F | mi |
-| note-fa | #45B97C | fa |
-| note-sol | #4AA8E8 | sol |
-| note-la | #8A6BE0 | la |
-| note-si | #E86BB0 | si (ti in English) |
-
-## Type
-
-| Role | Face | Rule |
-|---|---|---|
-| Wordmark | Hand-drawn MEREL | An SVG drawing, never set in a font |
-| Headlines, note names, feedback | Kalam Bold | Capitals; a stand-in for real hand lettering (see below) |
-| Small text, labels, buttons | Hanken Grotesk 300 to 500 | Labels in spaced capitals |
-
-Kalam is a free Google font that imitates marker handwriting; Print Club London's lettering is drawn by hand, letter by letter. Merel launches with Kalam ([[009-lettering]]). Fonts are self-hosted.
-
-## Rules
-
-1. **Colour belongs to a note** and is the same everywhere: on the staff, on the key, in the progress dots, in feedback.
-2. **Colour shows only as a dot**, never as a background or a band.
-3. **Real notation first**: clef, time signature, stems, bar lines; colour marks what was played or sung.
-4. **Colour is never the only cue**: every note also shows its name, its letter where the language uses it, and its key.
-5. **Lines are hand-drawn, one weight**; the staff and the keys wobble slightly. Merel is the exception: built from geometry.
-6. **Your voice is never a note's colour.** While Merel listens, a soft dot follows your voice on the staff: paper-coloured, 0.8 of a line space across, with a faint paper ring, in the column of the note to sing and at the height of your pitch, folded into the octave around that note. It is a guide, not a score: no needle, no number. It fades when you are silent. The notes still to sing are outlined, the next one in full white and the others at half, and each fills in its colour when found, so filled or outlined says it as well as colour does.
-7. **Touch targets at least 44 px**, the piano keys included: on a narrow phone the gutters give way, not the keys. Text contrast at least 4.5:1.
-
-## Merel
-
-A geometric blackbird of discs and rounded bars: black body and head, white shirt front with three studs, orange beak and eye ring, red bow tie, stick-tuft crest, coat tails. Five poses, each with its own movement:
-
-| Pose | Used when | Movement |
-|---|---|---|
-| Waiting | an exercise is open but idle | breathes, blinks, glances round, flicks his tail |
-| Singing | Listen, the identity screen | hops on the beat, beak opens and closes, head sways |
-| Thinking | a step needs a decision | tips his head back |
-| Listening | Sing on, recognition | cocks his head and holds it |
-| Bowing | a round or level completed | a small dip, held |
-
-Only Merel moves; nothing else animates, except the instrument sliding up on a phone when Start is pressed, or down to its handle and back, the gentle scroll from Start to the first exercise (Luk, 2026-11-14), and the voice dot gliding after your voice (it jumps instead under reduced motion). Movement switches off under the system's reduced-motion setting. Merel never speaks in text: he acts.
-
-A more naturalistic blackbird (long tail, level body, no shirt front) was tried on 2026-11-13 and dropped by Luk the same day; it is on the "Earlier rounds" page.
+They are copied into `public/` as they are (all but the sources and the preview), with the favicon links in `index.html`; the manifest lists them.

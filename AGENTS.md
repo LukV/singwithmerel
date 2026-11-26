@@ -34,7 +34,7 @@ A free web app that teaches anyone to sing a scale and recognise notes by ear, w
 - Nothing leaves the device: no analytics, no third-party requests, fonts self-hosted, audio analysed in memory only.
 - English in code and docs; what the user sees is written per language in the string files, never hard-coded.
 - Docs style: "In brief" first, one paragraph per line, no em dashes, plain and warm, present tense.
-- The design canvas on claude.ai is not reachable from here. Its sources are in `docs/design/assets/` and `docs/design/mockup/`.
+- The design canvases on claude.ai are not reachable from here. The ladder's sources are in `docs/design/ladder/` (its `_about.md` says which rules what); the icons are in `docs/design/assets/icons/`.
 
 ## Commands
 
@@ -42,11 +42,11 @@ Node 26, pinned in `.nvmrc`. After cloning: `npm install`, and once `npx playwri
 
 | Command | Does |
 |---|---|
-| `npm run dev` | the app at http://localhost:5173, with the dev control (fill a dot on a level, start over) and the listening log (`window.merelLog`, a console line per note and miss); `npm run dev -- --host` to open it from a phone on the same network |
+| `npm run dev` | the app at http://localhost:5173; `npm run dev -- --host` to open it from a phone on the same network |
 | `npm run dev:phone` | the same on the local network over HTTPS (a self-signed certificate in `.cert/`), so a phone may use the microphone |
 | `npm run check` | types (`tsc`), lint (ESLint) and unit tests (Vitest): what CI runs first |
 | `npm test` | the unit tests only |
-| `npm run test:e2e` | builds the site and runs the Playwright check against it, on a desktop and a phone viewport, and Merel listening with Chromium's fake microphone |
+| `npm run test:e2e` | builds the site and runs the Playwright check against it, on a desktop and a phone viewport |
 | `npm run build` | the static site in `dist/`: `/`, `/en/`, `/fr/`, `/nl/`; it must print no warning |
 | `npm run preview` | serves `dist/` at http://localhost:4173, with the live site's security headers |
 | `npm run voice` | checks the WAV clips in `voice/` (pitch within 10 cents) and converts them to `public/voice/*.m4a` with `voice.json` |
@@ -58,16 +58,18 @@ Node 26, pinned in `.nvmrc`. After cloning: `npm install`, and once `npx playwri
 
 ```
 src/
-  main.tsx, app.tsx   # entry point; the split screen and the keyboard
-  state.ts            # the app's signals: language, started, the note played, progress
-  melody/             # the do major scale, the scale exercises, the random melody; pure, tested
+  main.tsx, app.tsx   # entry point; the ladder, or privacy and about
+  state.ts            # the app's signals: language, page, settings
+  settings.ts         # the merel.settings record: exercise, speed, where do sits, soft piano, language
+  melody/             # the scale, the rungs' semitones and the five sing exercises; pure, tested
+  pass/               # a sing exercise as a timeline (pure, tested), and the player that plays it
   audio/              # the AudioContext, the plain tone, the piano notes for the keys, Merel's clips on the audio clock
   round/              # one round as a state machine, and the controller that plays it
   listen/             # YIN, the pitch tracker and its AudioWorklet, the microphone, the mild judge, Merel listening
   progress/           # the merel.v1 record, levels and dots, the progress code
   i18n/               # languages, paths, and one string file per language (en.ts, fr.ts, nl.ts)
-  ui/                 # identity, header, lesson and cards, instrument (staff, keys), Merel, hand-drawn lines
-  styles/             # tokens.css (DESIGN.md tokens) and app.css
+  ui/                 # the ladder: stage, exercises, options, disc, sheet; the old lesson's components wait for 4.2
+  styles/             # tokens.css (DESIGN.md tokens, Archivo) and ladder.css
   offline.ts          # registers the service worker
   install.ts          # the install prompt; iPhone and home-screen checks
 public/               # the icons (copied from docs/design/assets/icons/), the manifest, robots.txt; voice/ for Merel's clips, piano/ for the keys

@@ -2,11 +2,13 @@
 project: merel
 type: architecture
 status: draft
-updated: 2026-11-14
+updated: 2026-11-26
 ---
 # Overview
 
 **In brief.** Merel is a static, installable web app (a PWA): HTML, CSS, JavaScript, fonts and audio clips, served over HTTPS at singwithmerel.com ([[010-hosting]]). Everything runs in the browser: the melody generator, the clip player, the pitch detector and the progress store. There is no server, no database and no third-party call at runtime. The stack is [[012-stack]].
+
+Since pitch 4.1 the app is the ladder ([[019-the-ladder]]): `ui/Ladder.tsx` is mounted, and the lesson, the instrument, Merel, the microphone and progress are not. Their code (`round/`, `listen/`, `progress/`, `audio/voice.ts`, the old `ui/` components, `legacy-state.ts`) is still in the tree, and the sections below on rounds, voice evaluation and progress still describe it; pitch 4.2 removes that code and rewrites this page.
 
 ## Stack
 
@@ -26,16 +28,18 @@ updated: 2026-11-14
 
 ```
 src/
-  main.tsx, app.tsx  # entry point; the split screen, the keyboard
-  state.ts    # the app's signals: language, started, the note played, progress
-  melody/     # the do major scale, the scale exercises, the random three-note melody; pure functions, tested
-  audio/      # the AudioContext, the plain tone, the piano notes, Merel's clips scheduled on the audio clock
+  main.tsx, app.tsx  # entry point; the ladder, or privacy and about
+  state.ts    # the app's signals: language, page, settings
+  settings.ts # the merel.settings record: exercise, speed, where do sits, soft piano, language
+  melody/     # the scale; exercises.ts: the rungs' semitones, the five sing exercises, do on G, A, C or D; pure, tested
+  pass/       # timeline.ts: a sing exercise as timed cues (pure, tested); player.ts: plays them on the audio clock, stops at once
+  audio/      # the AudioContext and the page's audio session, the plain tone, the piano notes with start, length, volume and rate
   round/      # one round as a small state machine (round.ts), and the controller that plays it
   listen/     # YIN, the pitch tracker and its worklet, the microphone, the mild judge, Merel listening while Sing is on
   progress/   # the merel.v1 record in local storage, levels and dots, the progress code
   i18n/       # languages and paths; EN, FR, NL strings and note names, one file each
-  ui/         # identity, lesson (path, cards), instrument (staff, keys), Merel (SVG poses, CSS motion)
-  styles/     # the tokens of DESIGN.md as custom properties, and the layout
+  ui/         # Ladder (the screen), Stage, Exercises, Options, Disc, Sheet, Top, Foot, Privacy; ladderLayout.ts: where the rungs sit (pure, tested)
+  styles/     # tokens.css (the tokens of DESIGN.md, Archivo) and ladder.css
   offline.ts  # registers the service worker
   install.ts  # the install prompt, and whether Merel runs from the home screen
 build/        # Vite plugins: a static page per language, the service worker; design SVGs cleaned on import
@@ -45,9 +49,9 @@ scripts/      # npm run voice: reads WAV, measures pitch (YIN), converts to AAC;
 deploy/       # the one-time AWS setup, the upload, the CloudFront path function and response headers
 ```
 
-**Pages and languages.** The build writes `/en/`, `/fr/` and `/nl/` as static pages, each with its `lang`, title and description, the privacy and about page in each (`/en/privacy/`), and a `/` that runs the same app. On load the app picks the language (the path, then the stored choice, then the browser), stores it in `merel.v1` and moves to its path; the switch in the header does the same without a reload, and stays on the page it is on.
+**Pages and languages.** The build writes `/en/`, `/fr/` and `/nl/` as static pages, each with its `lang`, title and description, the privacy and about page in each (`/en/privacy/`), and a `/` that runs the same app. On load the app picks the language (the path, then the stored choice, then the browser), stores it in `merel.settings` and moves to its path; the language links in the last line do the same without a reload, and stays on the page it is on.
 
-**Offline.** After the build, `build/service-worker.ts` writes `dist/sw.js` with the list of every file (pages, script, style, woff2 fonts, icons, the clips) and a version made from their contents. At the first visit the worker keeps them all. Pages come from the network when there is one, so the next start shows a new release, and from the kept copy when there is none; everything else comes from the kept copy first. A new build is a new cache, fetched in the background, which then replaces the old one. The app asks for an update each time it comes back into view. When a new release takes over a page that is already open, the page reloads itself: at once if no round is under way, otherwise when the round closes or the app goes to the background. So an installed app that is only ever resumed, never closed, still moves on; progress is on the device, so the reload loses nothing.
+**Offline.** After the build, `build/service-worker.ts` writes `dist/sw.js` with the list of every file (pages, script, style, woff2 fonts, icons, the clips) and a version made from their contents. At the first visit the worker keeps them all. Pages come from the network when there is one, so the next start shows a new release, and from the kept copy when there is none; everything else comes from the kept copy first. A new build is a new cache, fetched in the background, which then replaces the old one. The app asks for an update each time it comes back into view. When a new release takes over a page that is already open, the page reloads itself: at once if no pass is under way, otherwise when the pass ends or the app goes to the background. So an installed app that is only ever resumed, never closed, still moves on; the settings are on the device, so the reload loses nothing.
 
 **Serving.** CloudFront serves a private S3 bucket per site, with a small function on every request (`deploy/paths.js`): www moves to the bare domain, `/fr` moves to `/fr/`, and a folder serves its `index.html`. Every response carries the headers in `deploy/headers.json`: HSTS, a content security policy that allows only our own host, no framing, no referrer; next.singwithmerel.com adds `noindex`. `vite preview` sends the same headers, so the browser check runs under the same rules. Hashed files are cached for a year; everything else is checked on every visit.
 

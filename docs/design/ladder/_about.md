@@ -6,7 +6,7 @@ updated: 2026-11-26
 ---
 # The ladder: design sources
 
-**In brief.** Two sources describe the new Merel ([[019-the-ladder]]), and each rules its own half. `prototype.html` is a working page: it rules how the stage behaves, sounds and moves. `mockup/` holds four artboards: they rule everything around the stage, on a phone and on a desktop. Where the two differ, the stage follows the prototype and the surroundings follow the mockup. [[DESIGN]] still describes Merel as released; pitch 4.1 rewrites it from this page.
+**In brief.** Two sources describe the new Merel ([[019-the-ladder]]), and each rules its own half. `prototype.html` is a working page: it rules how the stage behaves, sounds and moves. `mockup/` holds four artboards: they rule everything around the stage, on a phone and on a desktop. Where the two differ, the stage follows the prototype and the surroundings follow the mockup. [[DESIGN]] holds the rules and tokens taken from this page, as built in pitch 4.1.
 
 ## Where to look
 
